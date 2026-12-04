@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "ExpedTec — Retirada por QR code",
+  "short_name": "ExpedTec",
+  "description": "Sistema de retirada de mercadorias por QR code da Tecfag.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08080a",
+  "theme_color": "#e01b24",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

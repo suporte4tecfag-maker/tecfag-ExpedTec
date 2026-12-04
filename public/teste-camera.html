@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Teste de câmera</title>
+<style>
+  body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#08080a;color:#f3f3f4;}
+  h1{font-size:17px;margin:0 0 12px;}
+  video{width:100%;max-width:520px;border-radius:12px;background:#000;border:1px solid #2a2a30;display:block;}
+  button{padding:12px 16px;border-radius:8px;border:0;background:#e01b24;color:#fff;font-weight:700;font-size:14px;margin:12px 8px 0 0;}
+  pre{background:#111114;border:1px solid #2a2a30;border-radius:8px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-word;}
+</style>
+</head>
+<body>
+<h1>Teste de câmera</h1>
+<video id="video" autoplay playsinline muted></video>
+<button id="abrir">Abrir câmera</button>
+<button id="fechar">Fechar</button>
+<pre id="log">Aguardando...</pre>
+
+<script>
+var video = document.getElementById('video');
+var log = document.getElementById('log');
+var stream = null;
+
+function escrever(t) { log.textContent = t; }
+
+document.getElementById('abrir').addEventListener('click', function () {
+  escrever('Pedindo permissão...');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    escrever('ERRO: este navegador ou este endereço não permite câmera.\n' +
+             'getUserMedia exige https:// ou http://localhost.\n' +
+             'Endereço atual: ' + location.origin);
+    return;
+  }
+
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' } },
+    audio: false
+  }).then(function (s) {
+    stream = s;
+    video.srcObject = s;
+    var faixa = s.getVideoTracks()[0];
+    var cfg = faixa.getSettings();
+    escrever('OK — câmera ativa.\n' +
+             'Aparelho: ' + (faixa.label || 'não informado') + '\n' +
+             'Resolução: ' + cfg.width + ' x ' + cfg.height + '\n' +
+             'Endereço: ' + location.origin);
+  }).catch(function (e) {
+    escrever('ERRO: ' + e.name + '\n' + e.message +
+      '\n\nNotAllowedError = permissão negada' +
+      '\nNotFoundError = nenhuma câmera encontrada' +
+      '\nNotReadableError = câmera em uso por outro app' +
+      '\nOverconstrainedError = facingMode não suportado');
+  });
+});
+
+document.getElementById('fechar').addEventListener('click', function () {
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  video.srcObject = null;
+  escrever('Câmera liberada.');
+});
+
+if (!window.isSecureContext) {
+  escrever('ATENÇÃO: esta página não está em contexto seguro.\n' +
+           'getUserMedia só funciona em https:// ou localhost.\n' +
+           'Endereço atual: ' + location.origin);
+}
+</script>
+</body>
+</html>
