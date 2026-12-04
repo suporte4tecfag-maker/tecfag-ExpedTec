@@ -1,1 +1,1206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ExpedTec | Retirada por QR code</title>
+<meta name="theme-color" content="#e01b24" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ExpedTec" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icone-512.png" />
+<link rel="apple-touch-icon" href="/icone-512.png" />
+<style>
+  :root{--vermelho:#e01b24;--vermelho-escuro:#b3151d;--vermelho-fraco:#2a0d10;--preto:#08080a;--carvao:#111114;--carvao-alto:#18181c;--borda:#2a2a30;--texto:#f3f3f4;--cinza:#95959e;--ok:#3fb950;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--preto);color:var(--texto);min-height:100vh;}
+  header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:#000;border-bottom:2px solid var(--vermelho);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;}
+  header img.logo-img{height:38px;width:auto;display:block;}
+  header .titulo{font-size:11.5px;line-height:1.15;color:var(--cinza);}
+  header .titulo b{display:block;font-size:13px;color:var(--texto);letter-spacing:.2px;}
+  header .espaco{flex:1;}
+  header .quem{text-align:right;font-size:11px;line-height:1.25;color:var(--cinza);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  header .quem b{display:block;font-size:12.5px;color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  nav.topo{display:none;gap:6px;flex-wrap:wrap;padding:10px 14px;background:var(--carvao);border-bottom:1px solid var(--borda);}
+  nav.topo a{padding:8px 14px;border-radius:8px;color:var(--cinza);font-weight:600;font-size:13.5px;cursor:pointer;}
+  nav.topo a.ativo{background:var(--vermelho);color:#fff;}
+  nav.rodape{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:#0c0c0f;border-top:1px solid var(--borda);padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
+  nav.rodape a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;color:var(--cinza);font-size:9.5px;font-weight:600;text-align:center;line-height:1.1;cursor:pointer;overflow:hidden;}
+  nav.rodape a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}
+  nav.rodape a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  nav.rodape a.ativo{color:#fff;background:var(--vermelho-fraco);}
+  main{padding:16px 14px calc(88px + env(safe-area-inset-bottom));max-width:1120px;margin:0 auto;}
+  .card{background:var(--carvao);border:1px solid var(--borda);border-radius:12px;padding:16px;margin-bottom:14px;}
+  h1{font-size:19px;margin:0 0 4px;}
+  h2{font-size:16px;margin:0 0 10px;}
+  p.sub{color:var(--cinza);margin:0 0 16px;font-size:13.5px;line-height:1.45;}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;}
+  input,select{width:100%;padding:11px 12px;border:1px solid var(--borda);border-radius:8px;font:inherit;font-size:16px;background:var(--carvao-alto);color:var(--texto);}
+  input:focus,select:focus{outline:none;border-color:var(--vermelho);}
+  input[type=file]{font-size:13.5px;padding:9px 10px;}
+  button{padding:11px 16px;border-radius:8px;border:1px solid var(--vermelho);background:var(--vermelho);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;}
+  button:hover{background:var(--vermelho-escuro);border-color:var(--vermelho-escuro);}
+  button.secundario{background:transparent;color:var(--texto);border-color:var(--borda);}
+  button.secundario:hover{background:var(--carvao-alto);border-color:var(--vermelho);color:#fff;}
+  button.perigo{background:transparent;color:#ff6b73;border-color:#5a1b21;}
+  button.perigo:hover{background:#2a0d10;border-color:#ff6b73;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-mini{padding:8px 12px;font-size:12.5px;}
+  .acoes{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .acoes button{width:100%;min-height:48px;}
+  .tabela{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .tabela table{width:100%;min-width:600px;border-collapse:collapse;font-size:13.5px;}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--borda);}
+  th{font-size:11.5px;text-transform:uppercase;color:var(--cinza);white-space:nowrap;}
+  tbody tr:hover{background:var(--carvao-alto);}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .kpi{background:var(--carvao);border:1px solid var(--borda);border-left:3px solid var(--vermelho);border-radius:10px;padding:13px;}
+  .kpi span{display:block;font-size:11.5px;color:var(--cinza);margin-bottom:2px;}
+  .kpi strong{font-size:19px;}
+  .etapas{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+  .etapas div{flex:0 0 auto;min-width:106px;padding:8px 10px;border-radius:8px;background:var(--carvao);border:1px solid var(--borda);font-size:11.5px;color:var(--cinza);white-space:nowrap;}
+  .etapas div.feito{border-color:var(--ok);color:var(--ok);}
+  .etapas div.atual{border-color:var(--vermelho);color:#fff;background:var(--vermelho-fraco);font-weight:700;}
+  .aviso{padding:12px;border-radius:8px;font-size:13.5px;margin:12px 0;border:1px solid transparent;line-height:1.45;}
+  .aviso.erro{background:#2a0d10;color:#ff6b73;border-color:#5a1b21;}
+  .aviso.ok{background:#0f2417;color:#5ddc7a;border-color:#1e4a2c;}
+  .aviso.info{background:var(--vermelho-fraco);color:#ff8a90;border-color:#4a1418;}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--vermelho-fraco);color:#ff8a90;border:1px solid #4a1418;white-space:nowrap;}
+  .tag.usado{background:var(--carvao-alto);color:var(--cinza);border-color:var(--borda);}
+  .tag.expirado{background:#2a210d;color:#e3b341;border-color:#5a4416;}
+  .login{max-width:420px;margin:5vh auto;}
+  .login img{height:96px;width:auto;display:block;margin:0 auto 18px;}
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:18px;}
+  .modal .caixa{background:var(--carvao);border:1px solid var(--borda);border-radius:14px;padding:20px;max-width:430px;width:100%;max-height:85vh;overflow:auto;}
+  .modal ol{margin:0;padding-left:20px;font-size:14px;line-height:1.7;color:var(--texto);}
+  .modal li{margin-bottom:8px;}
+  .oculto{display:none !important;}
 
+  /* Permissões */
+  .perm{display:flex;align-items:flex-start;gap:10px;padding:10px 0;margin:0;font-weight:400;cursor:pointer;border-bottom:1px solid var(--borda);}
+  .perm:last-of-type{border-bottom:0;}
+  .perm input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:2px 0 0;padding:0;accent-color:var(--vermelho);}
+  .perm span{font-size:12.5px;color:var(--cinza);line-height:1.35;}
+  .perm span b{display:block;font-size:13.5px;color:var(--texto);margin-bottom:1px;}
+  .perm-bloco{border:1px solid var(--borda);border-radius:10px;padding:4px 12px;margin-top:8px;background:var(--carvao-alto);}
+  .edit-caixa{border:1px solid var(--vermelho);border-radius:10px;padding:14px;margin:10px 0;background:var(--carvao-alto);}
+  .edit-caixa h3{font-size:14px;margin:0 0 4px;}
+  .linha-info{font-size:12.5px;color:var(--cinza);margin:0 0 10px;}
+  .dica{display:block;font-size:11.5px;color:var(--cinza);margin:4px 0 0;line-height:1.35;}
+
+  /* Leitor animado */
+  .leitor{position:relative;width:200px;height:200px;margin:2px auto 14px;padding:16px;border-radius:14px;background:#0a0a0c;border:1px solid var(--borda);overflow:hidden;cursor:pointer;}
+  .leitor .qr-grade{display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);width:100%;height:100%;opacity:.26;}
+  .leitor .qr-grade i{display:block;background:#fff;border-radius:.5px;}
+  .leitor .leitor-laser{position:absolute;left:16px;right:16px;top:16px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--vermelho),transparent);box-shadow:0 0 12px 2px rgba(224,27,36,.55);animation:varre 2.2s ease-in-out infinite;}
+  @keyframes varre{0%{top:16px;opacity:.35}50%{top:calc(100% - 18px);opacity:1}100%{top:16px;opacity:.35}}
+  .leitor .leitor-cantos b{position:absolute;width:22px;height:22px;border:2.5px solid #fff;border-radius:3px;}
+  .leitor .leitor-cantos b:nth-child(1){top:9px;left:9px;border-right:0;border-bottom:0;}
+  .leitor .leitor-cantos b:nth-child(2){top:9px;right:9px;border-left:0;border-bottom:0;}
+  .leitor .leitor-cantos b:nth-child(3){bottom:9px;left:9px;border-right:0;border-top:0;}
+  .leitor .leitor-cantos b:nth-child(4){bottom:9px;right:9px;border-left:0;border-top:0;}
+  .leitor-dica{text-align:center;font-size:12.5px;color:var(--cinza);margin:0 0 12px;}
+
+  /* Tela cheia da câmera */
+  .cam{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;}
+  .cam-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;font-size:13.5px;font-weight:600;background:#0a0a0c;}
+  .cam-area{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;}
+  .cam-area video{width:100%;height:100%;object-fit:cover;display:block;}
+  .cam-moldura{position:absolute;width:min(68vw,300px);height:min(68vw,300px);}
+  .cam-moldura b{position:absolute;width:30px;height:30px;border:3px solid #fff;border-radius:4px;}
+  .cam-moldura b:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;}
+  .cam-moldura b:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;}
+  .cam-moldura b:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;}
+  .cam-moldura b:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;}
+  .cam-linha{position:absolute;left:0;right:0;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--vermelho),transparent);box-shadow:0 0 12px 2px rgba(224,27,36,.6);animation:varreCam 2s ease-in-out infinite;}
+  @keyframes varreCam{0%{top:0;opacity:.4}50%{top:calc(100% - 2px);opacity:1}100%{top:0;opacity:.4}}
+  .cam-dica{margin:0;padding:14px;text-align:center;font-size:13px;color:var(--cinza);background:#0a0a0c;line-height:1.4;}
+
+  @media(min-width:900px){
+    header{padding:12px 20px;gap:14px;}
+    header img.logo-img{height:52px;}
+    header .titulo{font-size:13px;}
+    header .titulo b{font-size:15px;}
+    header .quem{max-width:230px;font-size:12px;}
+    header .quem b{font-size:13.5px;}
+    nav.topo{display:flex;}
+    nav.rodape{display:none;}
+    main{padding:24px 20px 60px;}
+    .card{padding:20px;}
+    h1{font-size:22px;}
+    h2{font-size:17px;}
+    .acoes{flex-direction:row;flex-wrap:wrap;}
+    .acoes button{width:auto;min-height:0;}
+    .tabela table{min-width:0;font-size:14px;}
+    .kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+    .kpi strong{font-size:22px;}
+    .login img{height:120px;}
+    .perm{max-width:520px;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .leitor .leitor-laser{animation:none;top:50%;opacity:1;}
+    .cam-linha{animation:none;top:50%;opacity:1;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/jsQR.js"></script>
+<script>
+var app = document.getElementById('app');
+var estado = { usuario: null, rota: 'expedicao' };
+var promptInstalar = null;
+
+var SENHA_PADRAO = 'Tecfag@123';
+
+var PERMISSOES = [
+  { chave: 'operacao.retirada', nome: 'Expedição', desc: 'Registrar retiradas por QR code' },
+  { chave: 'faturamento.visualizar', nome: 'Ver faturamento', desc: 'Consultar notas fiscais' },
+  { chave: 'faturamento.gerar_qr', nome: 'Gerar QR', desc: 'Emitir QR de retirada para uma NF' },
+  { chave: 'tokens.visualizar', nome: 'Ver tokens', desc: 'Consultar os QR emitidos' },
+  { chave: 'tokens.revogar', nome: 'Revogar tokens', desc: 'Cancelar um QR antes do uso' },
+  { chave: 'auditoria.visualizar', nome: 'Auditoria', desc: 'Consultar o registro de ações' },
+  { chave: 'admin.usuarios', nome: 'Usuários', desc: 'Criar e editar acessos e permissões' },
+  { chave: 'admin.config', nome: 'Configurações', desc: 'Alterar a validade dos QR' }
+];
+
+var PERFIS = {
+  operacao: ['operacao.retirada', 'tokens.visualizar'],
+  faturamento: ['faturamento.visualizar', 'faturamento.gerar_qr', 'tokens.visualizar'],
+  auditor: ['auditoria.visualizar', 'tokens.visualizar'],
+  admin: ['operacao.retirada', 'faturamento.visualizar', 'faturamento.gerar_qr', 'tokens.visualizar', 'tokens.revogar', 'auditoria.visualizar', 'admin.usuarios', 'admin.config']
+};
+
+var ICONES = {
+  scan: '<svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></svg>',
+  nota: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>',
+  usuarios: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M17 14.5a5.5 5.5 0 0 1 3.5 5"/></svg>',
+  escudo: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  engrenagem: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.2 7.5l1.7 1M18.1 15.5l1.7 1M4.2 16.5l1.7-1M18.1 8.5l1.7-1"/></svg>',
+  chave: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M17 4h3v3"/></svg>'
+};
+
+function pedir(metodo, url, corpo) {
+  return fetch(url, {
+    method: metodo,
+    headers: corpo ? { 'Content-Type': 'application/json' } : {},
+    body: corpo ? JSON.stringify(corpo) : undefined
+  }).then(function (resp) {
+    return resp.text().then(function (texto) {
+      var dados = texto ? JSON.parse(texto) : {};
+      if (!resp.ok) throw new Error(dados.erro || 'Erro inesperado.');
+      return dados;
+    });
+  });
+}
+
+var api = {
+  get: function (u) { return pedir('GET', u); },
+  post: function (u, c) { return pedir('POST', u, c || {}); },
+  put: function (u, c) { return pedir('PUT', u, c); }
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function moeda(v) {
+  return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function dataBR(iso) {
+  if (!iso) return '—';
+  var d = new Date(String(iso).length <= 10 ? iso + 'T12:00:00' : iso);
+  return d.toLocaleDateString('pt-BR');
+}
+
+function dataHora(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('pt-BR');
+}
+
+function mascaraDoc(v) {
+  var d = String(v || '').replace(/\D/g, '').slice(0, 14);
+  if (d.length <= 11) {
+    return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  return d.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+}
+
+function padraoQr() {
+  var n = 21, html = '', i, j;
+  var cantos = [[0, 0], [0, 14], [14, 0]];
+
+  function local(i, j) {
+    for (var k = 0; k < cantos.length; k++) {
+      var a = cantos[k][0], b = cantos[k][1];
+      if (i >= a && i < a + 7 && j >= b && j < b + 7) {
+        var di = i - a, dj = j - b;
+        var borda = di === 0 || di === 6 || dj === 0 || dj === 6;
+        var miolo = di >= 2 && di <= 4 && dj >= 2 && dj <= 4;
+        return borda || miolo ? 1 : 0;
+      }
+    }
+    return -1;
+  }
+
+  for (i = 0; i < n; i++) {
+    for (j = 0; j < n; j++) {
+      var v = local(i, j);
+      if (v === -1) v = ((i * 7 + j * 13 + i * j) % 5) < 2 ? 1 : 0;
+      if (v) html += '<i style="grid-area:' + (i + 1) + '/' + (j + 1) + '"></i>';
+    }
+  }
+  return html;
+}
+
+function fotoBase64(arquivo) {
+  return new Promise(function (resolve, reject) {
+    var leitor = new FileReader();
+    leitor.onload = function () { resolve(leitor.result); };
+    leitor.onerror = reject;
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+function ehAppInstalado() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function atualizarBotaoInstalar() {
+  var b = document.getElementById('instalar');
+  if (b) {
+    if (ehAppInstalado()) b.classList.add('oculto');
+    else b.classList.remove('oculto');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  promptInstalar = e;
+});
+
+function abrirInstrucoes() {
+  var ua = navigator.userAgent;
+  var ios = /iPad|iPhone|iPod/.test(ua);
+  var android = /Android/.test(ua);
+  var passos;
+
+  if (ios) {
+    passos = '<li>Abra este endereço no <strong>Safari</strong>.</li>' +
+             '<li>Toque no botão <strong>Compartilhar</strong> (ícone de quadrado com seta).</li>' +
+             '<li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>' +
+             '<li>Confirme em <strong>Adicionar</strong>.</li>';
+  } else if (android) {
+    passos = '<li>Abra este endereço no <strong>Chrome</strong>.</li>' +
+             '<li>Toque no menu de três pontos no canto superior direito.</li>' +
+             '<li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li>' +
+             '<li>Confirme em <strong>Instalar</strong>.</li>';
+  } else {
+    passos = '<li>Abra este endereço no <strong>Chrome</strong> ou <strong>Edge</strong>.</li>' +
+             '<li>Clique no ícone de instalar na barra de endereço, ou abra o menu de três pontos.</li>' +
+             '<li>Escolha <strong>Instalar ExpedTec</strong>.</li>' +
+             '<li>O sistema abre em uma janela própria, como um programa.</li>';
+  }
+
+  var velho = document.getElementById('modal-instalar');
+  if (velho) velho.remove();
+
+  var div = document.createElement('div');
+  div.id = 'modal-instalar';
+  div.className = 'modal';
+  div.innerHTML =
+    '<div class="caixa">' +
+      '<h2>Instalar este app</h2>' +
+      '<p class="sub">O atalho fica na área de trabalho ou na tela inicial, sem barra de navegador.</p>' +
+      '<ol>' + passos + '</ol>' +
+      '<div class="acoes"><button id="fechar-instalar">Entendi</button></div>' +
+    '</div>';
+  document.body.appendChild(div);
+
+  div.querySelector('#fechar-instalar').addEventListener('click', function () { div.remove(); });
+  div.addEventListener('click', function (e) { if (e.target === div) div.remove(); });
+}
+
+function pedirInstalacao() {
+  if (promptInstalar) {
+    promptInstalar.prompt();
+    promptInstalar.userChoice.then(function () {
+      promptInstalar = null;
+      atualizarBotaoInstalar();
+    });
+    return;
+  }
+  abrirInstrucoes();
+}
+
+var camEstado = { stream: null, raf: null, ativo: false };
+
+function extrairToken(texto) {
+  var m = String(texto || '').match(/tk_[A-Za-z0-9]+/);
+  return m ? m[0] : String(texto || '').trim();
+}
+
+function pararCamera() {
+  if (camEstado.stream) {
+    camEstado.stream.getTracks().forEach(function (t) { t.stop(); });
+    camEstado.stream = null;
+  }
+  if (camEstado.raf) {
+    cancelAnimationFrame(camEstado.raf);
+    camEstado.raf = null;
+  }
+  var el = document.getElementById('cam');
+  if (el) el.remove();
+  camEstado.ativo = false;
+}
+
+function abrirCamera(aoDetectar) {
+  if (camEstado.ativo) return;
+
+  if (typeof window.jsQR !== 'function') {
+    alert('A biblioteca de leitura de QR não foi carregada. Confira o arquivo public\\jsQR.js.');
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('Este navegador ou este endereço não permite câmera. Precisa ser https:// ou localhost.');
+    return;
+  }
+
+  document.body.insertAdjacentHTML('beforeend',
+    '<div class="cam" id="cam">' +
+      '<div class="cam-topo">' +
+        '<span>Aponte para o QR code</span>' +
+        '<button id="cam-fechar" class="btn-mini secundario">Cancelar</button>' +
+      '</div>' +
+      '<div class="cam-area">' +
+        '<video id="cam-video" playsinline muted autoplay></video>' +
+        '<div class="cam-moldura"><b></b><b></b><b></b><b></b><div class="cam-linha"></div></div>' +
+      '</div>' +
+      '<p class="cam-dica" id="cam-dica">Procurando QR code…</p>' +
+    '</div>');
+
+  camEstado.ativo = true;
+
+  var video = document.getElementById('cam-video');
+  var dica = document.getElementById('cam-dica');
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  document.getElementById('cam-fechar').addEventListener('click', pararCamera);
+
+  function procurar() {
+    if (!camEstado.ativo) return;
+
+    if (video.readyState >= 2 && video.videoWidth) {
+      var escala = Math.min(1, 720 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * escala);
+      canvas.height = Math.round(video.videoHeight * escala);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var res = null;
+      try {
+        res = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      } catch (e) {
+        res = null;
+      }
+
+      if (res && res.data) {
+        var texto = extrairToken(res.data);
+        pararCamera();
+        if (texto) aoDetectar(texto);
+        return;
+      }
+    }
+
+    camEstado.raf = requestAnimationFrame(procurar);
+  }
+
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    audio: false
+  }).then(function (s) {
+    camEstado.stream = s;
+    video.srcObject = s;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    procurar();
+  }).catch(function (e) {
+    dica.textContent = 'Não foi possível abrir a câmera: ' + e.name +
+      (e.name === 'NotAllowedError' ? ' — permissão negada. Libere a câmera no ícone de cadeado do endereço.' : '') +
+      (e.name === 'NotReadableError' ? ' — a câmera está em uso por outro programa.' : '');
+  });
+}
+
+function criarFluxo() {
+  return {
+    etapa: 0,
+    token: '',
+    nota: null,
+    comprovante: null,
+    retirante: { tipo: 'transportadora', nome: '', documento: '', placa: '', fotoDoc: '', fotoVei: '' }
+  };
+}
+
+var fluxo = criarFluxo();
+var usuarioEditando = null;
+
+var ROTAS = [
+  { id: 'expedicao', nome: 'Expedição', curto: 'Expedição', icone: 'scan', permissao: 'operacao.retirada', render: renderExpedicao },
+  { id: 'faturamento', nome: 'Faturamento e QR', curto: 'QR', icone: 'nota', permissao: 'faturamento.visualizar', render: renderFaturamento },
+  { id: 'usuarios', nome: 'Usuários', curto: 'Usuários', icone: 'usuarios', permissao: 'admin.usuarios', render: renderUsuarios },
+  { id: 'auditoria', nome: 'Auditoria', curto: 'Auditoria', icone: 'escudo', permissao: 'auditoria.visualizar', render: renderAuditoria },
+  { id: 'config', nome: 'Configurações', curto: 'Ajustes', icone: 'engrenagem', permissao: 'admin.config', render: renderConfig },
+  { id: 'conta', nome: 'Minha conta', curto: 'Conta', icone: 'chave', permissao: null, render: renderConta }
+];
+
+function rotaLiberada(r) {
+  if (!r.permissao) return true;
+  return estado.usuario.permissoes.indexOf(r.permissao) >= 0;
+}
+
+function desenhar() {
+  pararCamera();
+
+  if (!estado.usuario) {
+    renderLogin();
+    return;
+  }
+
+  var disponiveis = ROTAS.filter(rotaLiberada);
+
+  var existe = disponiveis.some(function (r) { return r.id === estado.rota; });
+  if (!existe) estado.rota = disponiveis.length ? disponiveis[0].id : null;
+
+  var navTopo = '';
+  var navRodape = '';
+  disponiveis.forEach(function (r) {
+    var ativo = r.id === estado.rota ? 'ativo' : '';
+    navTopo += '<a data-rota="' + r.id + '" class="' + ativo + '">' + r.nome + '</a>';
+    navRodape += '<a data-rota="' + r.id + '" class="' + ativo + '">' + (ICONES[r.icone] || '') + '<span>' + r.curto + '</span></a>';
+  });
+
+  var html = '<header>' +
+    '<img src="/logo-expedtec.png" alt="ExpedTec" class="logo-img" />' +
+    '<div class="titulo"><b>ExpedTec</b>Grupo Tecfag</div>' +
+    '<div class="espaco"></div>' +
+    '<button id="instalar" class="btn-mini oculto">Instalar</button>' +
+    '<div class="quem"><b>' + esc(estado.usuario.nome) + '</b><span>' + esc(estado.usuario.perfil) + '</span></div>' +
+    '<button id="sair" class="btn-mini secundario">Sair</button>' +
+  '</header>';
+
+  html += '<nav class="topo">' + navTopo + '</nav>';
+  html += '<main id="view"></main>';
+  html += '<nav class="rodape">' + navRodape + '</nav>';
+
+  app.innerHTML = html;
+
+  app.querySelectorAll('[data-rota]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      estado.rota = a.getAttribute('data-rota');
+      usuarioEditando = null;
+      desenhar();
+      window.scrollTo(0, 0);
+    });
+  });
+
+  document.getElementById('sair').addEventListener('click', function () {
+    api.post('/api/auth/logout').then(function () {
+      estado.usuario = null;
+      desenhar();
+    });
+  });
+
+  document.getElementById('instalar').addEventListener('click', pedirInstalacao);
+  atualizarBotaoInstalar();
+
+  var view = document.getElementById('view');
+  var atual = disponiveis.filter(function (r) { return r.id === estado.rota; })[0];
+  if (atual) {
+    atual.render(view);
+  } else {
+    view.innerHTML = '<div class="card"><p>Acesso restrito. Procure o responsável pelo acesso.</p></div>';
+  }
+}
+
+function renderLogin() {
+  app.innerHTML =
+    '<div class="login card">' +
+      '<img src="/logo-expedtec.png" alt="ExpedTec" />' +
+      '<h1>ExpedTec</h1>' +
+      '<p class="sub">Retirada de mercadorias por QR code. Acesse com seu usuário e senha corporativos.</p>' +
+      '<form id="form">' +
+        '<label>Usuário</label><input id="usuario" autocomplete="username" />' +
+        '<label>Senha</label><input id="senha" type="password" autocomplete="current-password" />' +
+        '<div id="msg"></div>' +
+        '<div class="acoes"><button type="submit">Entrar</button></div>' +
+      '</form>' +
+      '<p class="sub" style="text-align:center;margin:16px 0 0"><a href="#" id="instalar-login" style="color:#e01b24;font-weight:700;text-decoration:none">Instalar este app</a></p>' +
+    '</div>';
+
+  app.querySelector('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = app.querySelector('#msg');
+    msg.innerHTML = '';
+    api.post('/api/auth/login', {
+      usuario: app.querySelector('#usuario').value,
+      senha: app.querySelector('#senha').value
+    }).then(function (dados) {
+      estado.usuario = dados.usuario;
+      desenhar();
+    }).catch(function (erro) {
+      msg.innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+    });
+  });
+
+  var link = app.querySelector('#instalar-login');
+  if (ehAppInstalado()) {
+    link.parentNode.style.display = 'none';
+  } else {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      pedirInstalacao();
+    });
+  }
+}
+
+function renderExpedicao(view) {
+  var etapas = ['Leitura do QR', 'Dados da NF', 'Retirante', 'Confirmação', 'Sucesso'];
+
+  function pintar() {
+    var topo = '<h1>Retirada de mercadorias</h1><p class="sub">Leia o QR do cliente, confira a NF e registre a retirada.</p><div class="etapas">';
+    etapas.forEach(function (nome, i) {
+      var classe = i === fluxo.etapa ? 'atual' : (i < fluxo.etapa ? 'feito' : '');
+      topo += '<div class="' + classe + '">' + (i + 1) + '. ' + nome + '</div>';
+    });
+    topo += '</div><div class="card" id="conteudo"></div>';
+    view.innerHTML = topo;
+    montar(view.querySelector('#conteudo'));
+  }
+
+  function montar(box) {
+    if (fluxo.etapa === 0) {
+      box.innerHTML =
+        '<h2>Leitura do QR</h2>' +
+        '<p class="sub">Toque no quadro para abrir a câmera, ou digite o token.</p>' +
+        '<div class="leitor" id="leitor">' +
+          '<div class="qr-grade" id="qr-grade"></div>' +
+          '<div class="leitor-cantos"><b></b><b></b><b></b><b></b></div>' +
+          '<div class="leitor-laser"></div>' +
+        '</div>' +
+        '<p class="leitor-dica">Toque aqui para ler com a câmera</p>' +
+        '<label>Token de retirada</label><input id="token" placeholder="tk_..." autocomplete="off" autocapitalize="off" />' +
+        '<div id="msg"></div>' +
+        '<div class="acoes">' +
+          '<button class="secundario" id="btn-camera">Ler com a câmera</button>' +
+          '<button id="validar">Validar token</button>' +
+        '</div>';
+
+      box.querySelector('#qr-grade').innerHTML = padraoQr();
+
+      function validar() {
+        var token = box.querySelector('#token').value.trim();
+        if (!token) {
+          box.querySelector('#msg').innerHTML = '<div class="aviso erro">Informe o token.</div>';
+          return;
+        }
+        api.get('/api/retiradas/validar/' + encodeURIComponent(token)).then(function (dados) {
+          fluxo.token = token;
+          fluxo.nota = dados.nota;
+          fluxo.etapa = 1;
+          pintar();
+        }).catch(function (erro) {
+          box.querySelector('#msg').innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+        });
+      }
+
+      function receberToken(texto) {
+        var campo = box.querySelector('#token');
+        if (!campo) return;
+        campo.value = texto;
+        box.querySelector('#msg').innerHTML = '<div class="aviso info">QR lido: ' + esc(texto) + '</div>';
+        validar();
+      }
+
+      box.querySelector('#leitor').addEventListener('click', function () {
+        abrirCamera(receberToken);
+      });
+
+      box.querySelector('#btn-camera').addEventListener('click', function () {
+        abrirCamera(receberToken);
+      });
+
+      box.querySelector('#validar').addEventListener('click', validar);
+
+      box.querySelector('#token').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') validar();
+      });
+
+      return;
+    }
+
+    if (fluxo.etapa === 1) {
+      box.innerHTML =
+        '<h2>Dados da NF</h2>' +
+        '<p class="sub">Confira a nota antes de identificar o retirante.</p>' +
+        '<div class="tabela"><table>' +
+          '<tr><th>NF</th><td>' + esc(fluxo.nota.numero) + '</td></tr>' +
+          '<tr><th>Cliente</th><td>' + esc(fluxo.nota.cliente) + '</td></tr>' +
+          '<tr><th>Valor total</th><td>' + moeda(fluxo.nota.valor) + '</td></tr>' +
+          '<tr><th>Volumes</th><td>' + fluxo.nota.volumes + '</td></tr>' +
+          '<tr><th>Faturamento</th><td>' + dataBR(fluxo.nota.dataFaturamento) + '</td></tr>' +
+          '<tr><th>Status</th><td><span class="tag">Pronto para retirada</span></td></tr>' +
+        '</table></div>' +
+        '<div class="acoes"><button class="secundario" id="voltar">Voltar</button><button id="seguir">Identificar retirante</button></div>';
+
+      box.querySelector('#voltar').addEventListener('click', function () { fluxo.etapa = 0; pintar(); });
+      box.querySelector('#seguir').addEventListener('click', function () { fluxo.etapa = 2; pintar(); });
+      return;
+    }
+
+    if (fluxo.etapa === 2) {
+      var r = fluxo.retirante;
+      box.innerHTML =
+        '<h2>Identificação do retirante</h2>' +
+        '<p class="sub">Informe quem está retirando e anexe as fotos obrigatórias.</p>' +
+        '<label>Tipo de retirante</label><select id="tipo">' +
+          '<option value="transportadora">Transportadora</option>' +
+          '<option value="motorista">Motorista</option>' +
+          '<option value="cliente">Cliente</option>' +
+        '</select>' +
+        '<label>Nome do retirante</label><input id="nome" value="' + esc(r.nome) + '" />' +
+        '<label>CPF ou CNPJ</label><input id="documento" value="' + esc(r.documento) + '" inputmode="numeric" />' +
+        '<label>Placa do veículo</label><input id="placa" value="' + esc(r.placa) + '" placeholder="ABC1D23" autocapitalize="characters" />' +
+        '<label>Foto do RG ou CNH</label><input id="foto1" type="file" accept="image/*" capture="environment" />' +
+        '<label>Foto do veículo</label><input id="foto2" type="file" accept="image/*" capture="environment" />' +
+        '<div id="msg"></div>' +
+        '<div class="acoes"><button class="secundario" id="voltar">Voltar</button><button id="seguir">Revisar e confirmar</button></div>';
+
+      box.querySelector('#tipo').value = r.tipo;
+      box.querySelector('#documento').addEventListener('input', function (e) {
+        e.target.value = mascaraDoc(e.target.value);
+      });
+      box.querySelector('#placa').addEventListener('input', function (e) {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 8);
+      });
+      box.querySelector('#voltar').addEventListener('click', function () { fluxo.etapa = 1; pintar(); });
+
+      box.querySelector('#seguir').addEventListener('click', function () {
+        var msg = box.querySelector('#msg');
+        var f1 = box.querySelector('#foto1').files[0];
+        var f2 = box.querySelector('#foto2').files[0];
+
+        r.tipo = box.querySelector('#tipo').value;
+        r.nome = box.querySelector('#nome').value.trim();
+        r.documento = box.querySelector('#documento').value.trim();
+        r.placa = box.querySelector('#placa').value.trim();
+
+        if (!r.nome || !r.documento) {
+          msg.innerHTML = '<div class="aviso erro">Informe nome e documento.</div>';
+          return;
+        }
+        if (!f1 || !f2) {
+          msg.innerHTML = '<div class="aviso erro">As duas fotos são obrigatórias.</div>';
+          return;
+        }
+
+        fotoBase64(f1).then(function (b1) {
+          r.fotoDoc = b1;
+          return fotoBase64(f2);
+        }).then(function (b2) {
+          r.fotoVei = b2;
+          fluxo.etapa = 3;
+          pintar();
+        });
+      });
+      return;
+    }
+
+    if (fluxo.etapa === 3) {
+      var ret = fluxo.retirante;
+      box.innerHTML =
+        '<h2>Confirmação da retirada</h2>' +
+        '<p class="sub">A confirmação registra a retirada e marca o token como usado.</p>' +
+        '<div class="tabela"><table>' +
+          '<tr><th>NF</th><td>' + esc(fluxo.nota.numero) + ' — ' + esc(fluxo.nota.cliente) + '</td></tr>' +
+          '<tr><th>Retirante</th><td>' + esc(ret.nome) + '</td></tr>' +
+          '<tr><th>Documento</th><td>' + esc(ret.documento) + '</td></tr>' +
+          '<tr><th>Tipo</th><td>' + esc(ret.tipo) + '</td></tr>' +
+          '<tr><th>Placa</th><td>' + esc(ret.placa || '—') + '</td></tr>' +
+        '</table></div>' +
+        '<div id="msg"></div>' +
+        '<div class="acoes"><button class="secundario" id="voltar">Voltar</button><button id="confirmar">Confirmar retirada</button></div>';
+
+      box.querySelector('#voltar').addEventListener('click', function () { fluxo.etapa = 2; pintar(); });
+
+      box.querySelector('#confirmar').addEventListener('click', function (e) {
+        var botao = e.target;
+        botao.disabled = true;
+        api.post('/api/retiradas', {
+          token: fluxo.token,
+          tipoRetirante: ret.tipo,
+          nomeRetirante: ret.nome,
+          documento: ret.documento,
+          placa: ret.placa,
+          fotoDocumento: ret.fotoDoc,
+          fotoVeiculo: ret.fotoVei
+        }).then(function (dados) {
+          fluxo.comprovante = dados;
+          fluxo.etapa = 4;
+          pintar();
+        }).catch(function (erro) {
+          botao.disabled = false;
+          box.querySelector('#msg').innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+        });
+      });
+      return;
+    }
+
+    box.innerHTML =
+      '<h2>Retirada registrada</h2>' +
+      '<div class="aviso ok">Retirada registrada para ' + esc(fluxo.nota.numero) + '.</div>' +
+      '<div class="aviso info">Baixa no Next pendente.</div>' +
+      '<div class="tabela"><table>' +
+        '<tr><th>Comprovante</th><td>#' + (fluxo.comprovante ? fluxo.comprovante.retiradaId : '—') + '</td></tr>' +
+        '<tr><th>Token</th><td>' + esc(fluxo.token) + '</td></tr>' +
+      '</table></div>' +
+      '<div class="acoes"><button id="nova">Nova retirada</button></div>';
+
+    box.querySelector('#nova').addEventListener('click', function () {
+      fluxo = criarFluxo();
+      pintar();
+    });
+  }
+
+  pintar();
+}
+
+function renderFaturamento(view) {
+  Promise.all([api.get('/api/notas/resumo'), api.get('/api/notas'), api.get('/api/tokens')])
+    .then(function (res) {
+      var resumo = res[0], notas = res[1], tokens = res[2];
+
+      var html = '<h1>Faturamento e QR codes</h1><p class="sub">Gere QR para NFs prontas e acompanhe os tokens.</p><div class="kpis">';
+      html += '<div class="kpi"><span>NFs prontas</span><strong>' + resumo.nfsProntas + '</strong></div>';
+      html += '<div class="kpi"><span>Tokens ativos</span><strong>' + resumo.tokensAtivos + '</strong></div>';
+      html += '<div class="kpi"><span>Tokens usados</span><strong>' + resumo.tokensUsados + '</strong></div>';
+      html += '<div class="kpi"><span>Valor pronto</span><strong>' + moeda(resumo.valorPronto) + '</strong></div></div>';
+
+      html += '<div class="card" style="margin-top:14px"><h2>Notas fiscais</h2><div class="tabela"><table><thead><tr><th>NF</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>';
+      notas.forEach(function (n) {
+        html += '<tr><td>' + esc(n.numero) + '</td><td>' + esc(n.cliente) + '</td><td>' + moeda(n.valor) + '</td>';
+        html += '<td><span class="tag ' + (n.status === 'retirado' ? 'usado' : '') + '">' + esc(n.status) + '</span></td>';
+        html += '<td>' + (n.status === 'pronto' ? '<button class="secundario btn-mini" data-gerar="' + n.id + '">Gerar QR</button>' : '—') + '</td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+
+      html += '<div class="card"><h2>Tokens emitidos</h2><div class="tabela"><table><thead><tr><th>Token</th><th>NF</th><th>Cliente</th><th>Expira</th><th>Status</th><th>Usado por</th></tr></thead><tbody>';
+      if (!tokens.length) {
+        html += '<tr><td colspan="6">Nenhum token emitido.</td></tr>';
+      }
+      tokens.forEach(function (t) {
+        html += '<tr><td>' + esc(t.token) + '</td><td>' + esc(t.nota) + '</td><td>' + esc(t.cliente) + '</td>';
+        html += '<td>' + dataHora(t.expira_em) + '</td>';
+        html += '<td><span class="tag ' + (t.status !== 'ativo' ? 'usado' : '') + '">' + esc(t.status) + '</span></td>';
+        html += '<td>' + esc(t.usado_por || '—') + '</td></tr>';
+      });
+      html += '</tbody></table></div></div><div id="modal"></div>';
+
+      view.innerHTML = html;
+
+      view.querySelectorAll('[data-gerar]').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+          botao.disabled = true;
+          api.post('/api/notas/' + botao.getAttribute('data-gerar') + '/token').then(function (dados) {
+            view.querySelector('#modal').innerHTML =
+              '<div class="card"><h2>QR gerado — ' + esc(dados.nota.numero) + '</h2>' +
+              '<p class="sub">Validade de ' + dados.validadeDias + ' dias. Uso único.</p>' +
+              '<img src="' + dados.qr + '" alt="QR code" width="220" style="max-width:100%;height:auto;background:#fff;border-radius:8px;padding:8px" />' +
+              '<p style="word-break:break-all"><strong>Token:</strong> ' + esc(dados.token) + '</p>' +
+              '<p class="sub">O QR não contém dados da NF, apenas o token.</p>' +
+              '<div class="acoes"><button id="fechar">Fechar</button></div></div>';
+            view.querySelector('#fechar').addEventListener('click', function () {
+              view.querySelector('#modal').innerHTML = '';
+            });
+            renderFaturamento(view);
+          }).catch(function (erro) {
+            alert(erro.message);
+            botao.disabled = false;
+          });
+        });
+      });
+    })
+    .catch(function (erro) {
+      view.innerHTML = '<div class="card"><div class="aviso erro">' + esc(erro.message) + '</div></div>';
+    });
+}
+
+function blocosPermissoes(marcadas) {
+  return PERMISSOES.map(function (p) {
+    var on = marcadas.indexOf(p.chave) >= 0 ? ' checked' : '';
+    return '<label class="perm"><input type="checkbox" value="' + p.chave + '"' + on + ' />' +
+      '<span><b>' + p.nome + '</b>' + p.desc + '</span></label>';
+  }).join('');
+}
+
+function lerPermissoes(raiz) {
+  var marcadas = [];
+  raiz.querySelectorAll('.perm input[type=checkbox]').forEach(function (c) {
+    if (c.checked) marcadas.push(c.value);
+  });
+  return marcadas;
+}
+
+function renderUsuarios(view) {
+  api.get('/api/usuarios').then(function (lista) {
+    var html = '<h1>Usuários e permissões</h1>' +
+      '<p class="sub">Crie acessos, defina o que cada pessoa pode fazer e gerencie senhas.</p>';
+
+    html += '<div class="card"><h2>Novo usuário</h2>';
+    html += '<label>Nome completo</label><input id="nome" autocomplete="off" />';
+    html += '<label>E-mail</label><input id="email" type="email" inputmode="email" autocapitalize="none" />';
+    html += '<label>Usuário de acesso</label><input id="usuario" placeholder="sem espaços, mínimo 4 caracteres" autocapitalize="none" autocomplete="off" />';
+    html += '<label>Senha inicial</label>';
+    html += '<input id="senha-inicial" value="' + SENHA_PADRAO + '" autocomplete="off" />';
+    html += '<span class="dica">Padrão: ' + SENHA_PADRAO + '. Pode trocar aqui antes de criar.</span>';
+    html += '<label>Perfil</label><select id="perfil">' +
+      '<option value="operacao">Operação</option>' +
+      '<option value="faturamento">Faturamento</option>' +
+      '<option value="auditor">Auditoria</option>' +
+      '<option value="admin">Administrador</option>' +
+    '</select>';
+    html += '<label>Permissões</label>';
+    html += '<p class="linha-info">O perfil sugere um conjunto. Ajuste abaixo o que a pessoa realmente pode fazer.</p>';
+    html += '<div class="perm-bloco" id="novas-permissoes">' + blocosPermissoes(PERFIS.operacao) + '</div>';
+    html += '<div id="msg"></div>';
+    html += '<div class="acoes"><button id="criar">Criar usuário</button></div></div>';
+
+    html += '<div class="card"><h2>Usuários cadastrados</h2>';
+    html += '<p class="linha-info">' + lista.length + (lista.length === 1 ? ' usuário' : ' usuários') + ' no sistema.</p>';
+    html += '<div class="tabela"><table><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Permissões</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
+
+    if (!lista.length) {
+      html += '<tr><td colspan="6">Nenhum usuário cadastrado.</td></tr>';
+    }
+
+    lista.forEach(function (u) {
+      var perms = u.permissoes || [];
+      html += '<tr><td>' + esc(u.nome) + '<br /><span style="font-size:12px;color:var(--cinza)">' + esc(u.email) + '</span></td>';
+      html += '<td>' + esc(u.usuario) + '</td>';
+      html += '<td>' + esc(u.perfil) + '</td>';
+      html += '<td style="font-size:12.5px;color:var(--cinza)">' + perms.length + ' de ' + PERMISSOES.length + '</td>';
+      html += '<td><span class="tag ' + (u.status !== 'ativo' ? 'usado' : '') + '">' + esc(u.status) + '</span></td>';
+      html += '<td style="white-space:nowrap">' +
+        '<button class="secundario btn-mini" data-editar="' + u.id + '">Editar</button> ' +
+        '<button class="secundario btn-mini" data-reset="' + u.id + '">Senha padrão</button> ' +
+        '<button class="perigo btn-mini" data-status="' + u.id + '">' + (u.status === 'ativo' ? 'Desativar' : 'Ativar') + '</button>' +
+      '</td></tr>';
+
+      if (String(usuarioEditando) === String(u.id)) {
+        html += '<tr><td colspan="6"><div class="edit-caixa">' +
+          '<h3>Editar ' + esc(u.nome) + '</h3>' +
+          '<p class="linha-info">Usuário de acesso: <strong>' + esc(u.usuario) + '</strong> — não pode ser alterado.</p>' +
+          '<label>Nome completo</label><input class="ed-nome" value="' + esc(u.nome) + '" />' +
+          '<label>E-mail</label><input class="ed-email" type="email" value="' + esc(u.email) + '" />' +
+          '<label>Nova senha</label>' +
+          '<input class="ed-senha" type="text" placeholder="deixe em branco para manter" autocomplete="off" />' +
+          '<span class="dica">Mínimo de 8 caracteres. Ao trocar, as sessões abertas desta pessoa são encerradas.</span>' +
+          '<label>Perfil</label><select class="ed-perfil">' +
+            '<option value="operacao"' + (u.perfil === 'operacao' ? ' selected' : '') + '>Operação</option>' +
+            '<option value="faturamento"' + (u.perfil === 'faturamento' ? ' selected' : '') + '>Faturamento</option>' +
+            '<option value="auditor"' + (u.perfil === 'auditor' ? ' selected' : '') + '>Auditoria</option>' +
+            '<option value="admin"' + (u.perfil === 'admin' ? ' selected' : '') + '>Administrador</option>' +
+          '</select>' +
+          '<label>Permissões</label>' +
+          '<div class="perm-bloco ed-perms">' + blocosPermissoes(perms) + '</div>' +
+          '<div class="ed-msg"></div>' +
+          '<div class="acoes">' +
+            '<button class="secundario" data-cancelar="1">Cancelar</button>' +
+            '<button data-salvar="' + u.id + '">Salvar alterações</button>' +
+          '</div>' +
+        '</div></td></tr>';
+      }
+    });
+
+    html += '</tbody></table></div></div><div id="saida"></div>';
+    view.innerHTML = html;
+
+    var selPerfil = view.querySelector('#perfil');
+    selPerfil.addEventListener('change', function () {
+      var sugeridas = PERFIS[selPerfil.value] || [];
+      view.querySelectorAll('#novas-permissoes input[type=checkbox]').forEach(function (c) {
+        c.checked = sugeridas.indexOf(c.value) >= 0;
+      });
+    });
+
+    view.querySelector('#criar').addEventListener('click', function () {
+      var msg = view.querySelector('#msg');
+      var permissoes = lerPermissoes(view.querySelector('#novas-permissoes'));
+      var senha = view.querySelector('#senha-inicial').value.trim();
+
+      if (!permissoes.length) {
+        msg.innerHTML = '<div class="aviso erro">Marque ao menos uma permissão.</div>';
+        return;
+      }
+      if (senha && senha.length < 8) {
+        msg.innerHTML = '<div class="aviso erro">A senha precisa ter ao menos 8 caracteres.</div>';
+        return;
+      }
+
+      var botao = view.querySelector('#criar');
+      botao.disabled = true;
+      msg.innerHTML = '';
+
+      api.post('/api/usuarios', {
+        nome: view.querySelector('#nome').value.trim(),
+        email: view.querySelector('#email').value.trim(),
+        usuario: view.querySelector('#usuario').value.trim(),
+        perfil: selPerfil.value,
+        permissoes: permissoes,
+        senha: senha || ''
+      }).then(function (dados) {
+        usuarioEditando = null;
+        renderUsuarios(view);
+        view.querySelector('#saida').innerHTML =
+          '<div class="card"><div class="aviso ok">Usuário <strong>' + esc(dados.usuario || '') +
+          '</strong> criado. Senha: <strong>' + esc(dados.senhaTemporaria) + '</strong>' +
+          (dados.senhaPadrao ? ' (senha padrão)' : '') +
+          '. Oriente a pessoa a trocar em Minha conta no primeiro acesso.</div></div>';
+      }).catch(function (erro) {
+        botao.disabled = false;
+        msg.innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+      });
+    });
+
+    view.querySelectorAll('[data-editar]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        var id = botao.getAttribute('data-editar');
+        usuarioEditando = String(usuarioEditando) === String(id) ? null : id;
+        renderUsuarios(view);
+      });
+    });
+
+    view.querySelectorAll('[data-cancelar]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        usuarioEditando = null;
+        renderUsuarios(view);
+      });
+    });
+
+    view.querySelectorAll('[data-salvar]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        var id = botao.getAttribute('data-salvar');
+        var caixa = botao.closest('.edit-caixa');
+        var msg = caixa.querySelector('.ed-msg');
+        var permissoes = lerPermissoes(caixa);
+        var senha = caixa.querySelector('.ed-senha').value.trim();
+
+        if (!permissoes.length) {
+          msg.innerHTML = '<div class="aviso erro">Marque ao menos uma permissão.</div>';
+          return;
+        }
+        if (senha && senha.length < 8) {
+          msg.innerHTML = '<div class="aviso erro">A senha precisa ter ao menos 8 caracteres.</div>';
+          return;
+        }
+
+        botao.disabled = true;
+        msg.innerHTML = '';
+
+        api.put('/api/usuarios/' + id, {
+          nome: caixa.querySelector('.ed-nome').value.trim(),
+          email: caixa.querySelector('.ed-email').value.trim(),
+          perfil: caixa.querySelector('.ed-perfil').value,
+          permissoes: permissoes
+        }).then(function () {
+          if (!senha) return null;
+          return api.put('/api/usuarios/' + id + '/senha', { senha: senha });
+        }).then(function (r) {
+          usuarioEditando = null;
+          renderUsuarios(view);
+          view.querySelector('#saida').innerHTML =
+            '<div class="card"><div class="aviso ok">Alterações salvas.' +
+            (senha ? ' Senha alterada para <strong>' + esc(senha) + '</strong>.' : '') +
+            '</div></div>';
+        }).catch(function (erro) {
+          botao.disabled = false;
+          msg.innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+        });
+      });
+    });
+
+    view.querySelectorAll('[data-reset]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        var id = botao.getAttribute('data-reset');
+        if (!confirm('Redefinir a senha deste usuário para ' + SENHA_PADRAO + '?')) return;
+
+        botao.disabled = true;
+        api.post('/api/usuarios/' + id + '/resetar-senha').then(function (dados) {
+          renderUsuarios(view);
+          view.querySelector('#saida').innerHTML =
+            '<div class="card"><div class="aviso ok">Senha redefinida para <strong>' +
+            esc(dados.senhaTemporaria) + '</strong>.</div></div>';
+        }).catch(function (erro) {
+          botao.disabled = false;
+          alert(erro.message);
+        });
+      });
+    });
+
+    view.querySelectorAll('[data-status]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        var id = botao.getAttribute('data-status');
+        var desativar = botao.textContent.trim() === 'Desativar';
+
+        if (desativar && !confirm('Desativar este acesso? A pessoa não conseguirá mais entrar no sistema.')) return;
+
+        botao.disabled = true;
+        api.post('/api/usuarios/' + id + '/status', { status: desativar ? 'inativo' : 'ativo' })
+          .then(function () {
+            usuarioEditando = null;
+            renderUsuarios(view);
+          })
+          .catch(function (erro) {
+            botao.disabled = false;
+            alert(erro.message);
+          });
+      });
+    });
+  }).catch(function (erro) {
+    view.innerHTML = '<div class="card"><div class="aviso erro">' + esc(erro.message) + '</div></div>';
+  });
+}
+
+function renderConta(view) {
+  var u = estado.usuario;
+  view.innerHTML =
+    '<h1>Minha conta</h1>' +
+    '<p class="sub">Seus dados de acesso e a troca da sua senha.</p>' +
+
+    '<div class="card">' +
+      '<h2>Dados do acesso</h2>' +
+      '<div class="tabela"><table>' +
+        '<tr><th>Nome</th><td>' + esc(u.nome) + '</td></tr>' +
+        '<tr><th>Usuário</th><td>' + esc(u.usuario || '—') + '</td></tr>' +
+        '<tr><th>E-mail</th><td>' + esc(u.email || '—') + '</td></tr>' +
+        '<tr><th>Perfil</th><td>' + esc(u.perfil) + '</td></tr>' +
+      '</table></div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h2>Trocar senha</h2>' +
+      '<p class="sub">Mínimo de 8 caracteres. A nova senha não pode ser igual à atual.</p>' +
+      '<label>Senha atual</label><input id="senha-atual" type="password" autocomplete="current-password" />' +
+      '<label>Nova senha</label><input id="senha-nova" type="password" autocomplete="new-password" />' +
+      '<label>Repita a nova senha</label><input id="senha-nova2" type="password" autocomplete="new-password" />' +
+      '<div id="msg-senha"></div>' +
+      '<div class="acoes"><button id="salvar-senha">Salvar nova senha</button></div>' +
+    '</div>';
+
+  view.querySelector('#salvar-senha').addEventListener('click', function () {
+    var msg = view.querySelector('#msg-senha');
+    var atual = view.querySelector('#senha-atual').value;
+    var nova = view.querySelector('#senha-nova').value;
+    var nova2 = view.querySelector('#senha-nova2').value;
+    var botao = view.querySelector('#salvar-senha');
+
+    msg.innerHTML = '';
+
+    if (!atual || !nova || !nova2) {
+      msg.innerHTML = '<div class="aviso erro">Preencha os três campos.</div>';
+      return;
+    }
+    if (nova.length < 8) {
+      msg.innerHTML = '<div class="aviso erro">A nova senha precisa ter ao menos 8 caracteres.</div>';
+      return;
+    }
+    if (nova !== nova2) {
+      msg.innerHTML = '<div class="aviso erro">As duas senhas novas não conferem.</div>';
+      return;
+    }
+    if (nova === atual) {
+      msg.innerHTML = '<div class="aviso erro">A nova senha precisa ser diferente da atual.</div>';
+      return;
+    }
+
+    botao.disabled = true;
+    api.put('/api/conta/senha', { senhaAtual: atual, senhaNova: nova })
+      .then(function () {
+        view.querySelector('#senha-atual').value = '';
+        view.querySelector('#senha-nova').value = '';
+        view.querySelector('#senha-nova2').value = '';
+        botao.disabled = false;
+        msg.innerHTML = '<div class="aviso ok">Senha alterada com sucesso.</div>';
+      })
+      .catch(function (erro) {
+        botao.disabled = false;
+        msg.innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+      });
+  });
+}
+
+function renderAuditoria(view) {
+  api.get('/api/auditoria').then(function (registros) {
+    var html = '<h1>Registro de auditoria</h1><p class="sub">Ações relevantes, nunca registra senhas.</p>';
+    html += '<div class="card"><div class="tabela"><table><thead><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Entidade</th><th>Resultado</th></tr></thead><tbody>';
+    if (!registros.length) html += '<tr><td colspan="5">Nenhum registro.</td></tr>';
+    registros.forEach(function (r) {
+      html += '<tr><td>' + dataHora(r.data_hora) + '</td><td>' + esc(r.usuario || '—') + '</td>';
+      html += '<td>' + esc(r.acao) + '</td><td>' + esc(r.entidade || '—') + (r.entidade_id ? ' · ' + esc(r.entidade_id) : '') + '</td>';
+      html += '<td><span class="tag ' + (r.resultado !== 'sucesso' ? 'usado' : '') + '">' + esc(r.resultado) + '</span></td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+    view.innerHTML = html;
+  }).catch(function (erro) {
+    view.innerHTML = '<div class="card"><div class="aviso erro">' + esc(erro.message) + '</div></div>';
+  });
+}
+
+function renderConfig(view) {
+  api.get('/api/config').then(function (cfg) {
+    view.innerHTML =
+      '<h1>Configurações</h1>' +
+      '<p class="sub">Validade dos tokens de retirada.</p>' +
+      '<div class="card">' +
+        '<h2>Validade do QR</h2>' +
+        '<label>Validade do QR (dias)</label>' +
+        '<input id="dias" type="number" inputmode="numeric" min="1" max="30" value="' + esc(cfg.validade_dias || 7) + '" />' +
+        '<div id="msg"></div>' +
+        '<div class="acoes"><button id="salvar">Salvar</button></div>' +
+      '</div>' +
+      '<div class="card"><h2>Formato do token</h2><p class="sub">24 caracteres: tk_ seguido de 21 caracteres aleatórios. O QR não contém dados da NF.</p></div>';
+
+    view.querySelector('#salvar').addEventListener('click', function () {
+      api.put('/api/config', { validade_dias: Number(view.querySelector('#dias').value) })
+        .then(function () {
+          view.querySelector('#msg').innerHTML = '<div class="aviso ok">Configurações salvas com sucesso.</div>';
+        })
+        .catch(function (erro) {
+          view.querySelector('#msg').innerHTML = '<div class="aviso erro">' + esc(erro.message) + '</div>';
+        });
+    });
+  }).catch(function (erro) {
+    view.innerHTML = '<div class="card"><div class="aviso erro">' + esc(erro.message) + '</div></div>';
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+
+api.get('/api/auth/me')
+  .then(function (dados) { estado.usuario = dados.usuario; })
+  .catch(function () { estado.usuario = null; })
+  .then(desenhar);
+</script>
+</body>
+</html>
